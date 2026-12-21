@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "koszul4d-trinomial"
+version = "0.1.0"
+description = "High-Rate Trinomial 4D Koszul Single-Shot Quantum LDPC Codes with Universal Depth-13 Extraction and Full-Rank Shifted Hodge Fold-CZ Gates"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "João Vitor Sampaio"}]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "stim>=1.13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "matplotlib>=3.7"]
+
+[tool.setuptools.packages.find]
+include = ["koszul_trinomial*"]
