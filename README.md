@@ -2,13 +2,34 @@
 
 **Rate-Optimal Trinomial Koszul Quantum LDPC Codes with Single-Shot Decoding and Fold-Transversal Gates**
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+The distance certificates distinguish the code from its measurement circuit. For K186, the reported X and Z code distances are both 9. The circuit distance is bounded between 5 and 9.
 
 `koszul4d-trinomial` provides the complete, reproducible algebraic constructions, formal combinatorial verification of the universal $L$-independent Depth-13 syndrome-extraction schedule, shifted Hodge `Fold-CZ` finite-field gate certificates, 30-logical single-shot in-place escape circuits, serialized logical distance witnesses, and sustained $R = 32, W = 2$ streaming + $2\times 2$ factorial physical-mechanism ablation datasets for the **4D Trinomial Koszul qLDPC code family**.
 
----
+## Physical qubits per logical qubit
 
-## 1. The 4D Trinomial Single-Shot Family (`w_S = 9`, `w_M = 12`, `c4 = 0/0`)
+```text
+K186  ██████████████                   14.47
+K270  ██████████████████████████       26.25
+K378  █████████████████████████        24.50
+K558  ███████████████████████████████  31.00
+```
+
+Counts include extraction ancillas. The codes differ in distance and block size, so this chart alone cannot rank their logical error rates.
+
+## Verification
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -v tests/test_trinomial_suite.py
+python scripts/verify_all_certificates.py
+```
+
+All raw datasets and exact witnesses live in [`data/`](data/). The complete manuscript and 300-DPI figures live in [`paper/`](paper/).
+
+## Code family
+
+The project includes shifted Hodge Fold-CZ certificates, in-place escape circuits for 30 logical qubits and 32-round streaming benchmarks with a two-layer window.
 
 Every member is a 5-term 4D multivariate Koszul complex $K(A_0, A_1, A_2, A_3)$ over $\mathbb{F}_2[\mathbb{Z}_L]$ built from four individually connected trinomials ($\gcd(a_i,b_i,L)=1$, $w(A_i)=3$) with pairwise disjoint nonzero modular differences (`c4 = 0/0`), bilateral metachecks of weight $w_M = 12$, a **provably universal $L$-independent Depth-13 interleaved CX schedule**, and **$L$ full-rank Depth-1 shifted Hodge `Fold-CZ` gates**:
 
@@ -25,7 +46,7 @@ Every member is a 5-term 4D multivariate Koszul complex $K(A_0, A_1, A_2, A_3)$ 
 
 ---
 
-## 2. Sustained `R = 32, W = 2` Streaming Benchmarks (0.00% OSD)
+## Sustained `R = 32, W = 2` Streaming Benchmarks (0.00% OSD)
 
 All codes were evaluated under an **identical sustained sliding-window $W = 2$ streaming protocol** (`R = 32` rounds, stride 1, buffer-column probability folding, residual syndrome carry forward, zero intermediate ideal readout, zero post-selection) using the open Apache-2.0 `Simd8RelayDecimDecoder` (`0.00%` OSD fallback). Here $\epsilon_L = 1 - (1 - p_{\mathrm{blk}})^{1/(kR)}$ denotes the normalized per-logical-qubit per-round equivalent error rate.
 
