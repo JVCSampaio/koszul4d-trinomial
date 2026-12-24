@@ -55,7 +55,8 @@ TRINOMIAL_FAMILY = {
         "Q_tot": 1302,
         "d_reported": "<=13",
         "d_exact": False,
-        "field_dim": 5,
+        "field_dim": 7,
+        "logical_period": 93,
     },
 }
 
@@ -124,9 +125,18 @@ def gf2_rowspace_intersection(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     return inter
 
 
-def in_rowspace(V: np.ndarray, B_rref: np.ndarray) -> bool:
-    r0 = B_rref.shape[0]
-    return gf2_rank(np.vstack([B_rref, V])) == r0
+def in_rowspace(V: np.ndarray, B_rref: np.ndarray, pivots: list[int] | None = None) -> bool:
+    """Fast GF(2) rowspace membership check using precomputed RREF pivots."""
+    if pivots is None:
+        pivots = [int(np.flatnonzero(B_rref[r])[0]) for r in range(B_rref.shape[0])]
+    R = (np.asarray(V, dtype=np.uint8) & 1).copy()
+    if R.ndim == 1:
+        R = R[None, :]
+    for r, pc in enumerate(pivots):
+        nz = R[:, pc].astype(bool)
+        if np.any(nz):
+            R[nz] ^= B_rref[r]
+    return not np.any(R)
 
 
 def count_tanner_c4(H: np.ndarray) -> int:
@@ -279,7 +289,7 @@ def verify_shifted_fold_cz_algebra(code: dict) -> dict:
     L = code["L"]
     k = code["k"]
     H_X, H_Z, Lx = code["H_X"], code["H_Z"], code["L_X"]
-    Hz_rref, _ = gf2_rref(H_Z)
+    Hz_rref, Hz_pivs = gf2_rref(H_Z)
     iu = np.triu_indices(k)
 
     valid_shifts = 0
@@ -290,7 +300,7 @@ def verify_shifted_fold_cz_algebra(code: dict) -> dict:
     for s in range(L):
         Js = build_hodge_involution_J(L, shift=s)
         HX_J = (H_X @ Js) & 1
-        if not in_rowspace(HX_J, Hz_rref):
+        if not in_rowspace(HX_J, Hz_rref, Hz_pivs):
             continue
         ovs = [int(np.sum(H_X[r] & HX_J[r]) // 2) for r in range(H_X.shape[0])]
         max_ov = max(max_ov, max(ovs))
@@ -303,12 +313,16 @@ def verify_shifted_fold_cz_algebra(code: dict) -> dict:
         M_list.append(Ms)
 
     span_dim = gf2_rank(np.array([M[iu].astype(np.uint8) for M in M_list], dtype=np.uint8)) if M_list else 0
+    distinct_actions = len({M.tobytes() for M in M_list})
+    logical_period = next((s for s in range(1, len(M_list)) if np.array_equal(M_list[0], M_list[s])), len(M_list))
     pair_ranks = sorted({gf2_rank((M_list[0] ^ M_list[s]) & 1) for s in range(1, len(M_list))}) if len(M_list) > 1 else []
     return {
         "L": L,
         "k": k,
         "phys_cz_depth1": 3 * L,
         "valid_shifts": valid_shifts,
+        "distinct_logical_actions": distinct_actions,
+        "logical_period": logical_period,
         "max_pair_overlap": max_ov,
         "max_diag_S": max_diag,
         "single_ranks": sorted(single_ranks),

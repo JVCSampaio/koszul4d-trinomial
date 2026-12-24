@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "koszul4d-trinomial"
-version = "0.1.0"
+version = "0.2.0"
 description = "High-Rate Trinomial 4D Koszul Single-Shot Quantum LDPC Codes with Universal Depth-13 Extraction and Full-Rank Shifted Hodge Fold-CZ Gates"
 readme = "README.md"
 license = {text = "Apache-2.0"}

@@ -16,7 +16,7 @@
 
 \begin{document}
 
-\title{High-Rate Trinomial Koszul Quantum LDPC Codes with Low-Depth Syndrome Extraction and Full-Rank Fold-Transversal Logical Gates}
+\title{Rate-Optimal Trinomial Koszul Quantum LDPC Codes with Single-Shot Decoding and Fold-Transversal Gates}
 
 \author{Jo\~ao Vitor Sampaio}
 \affiliation{Independent Researcher, Brazil}
@@ -24,85 +24,124 @@
 \date{\today}
 
 \begin{abstract}
-Four-dimensional (4D) homological quantum low-density parity-check (qLDPC) codes provide bilateral metachecks that enable constant-window single-shot decoding, but existing low-weight 4D constructions such as Microsoft's 4D Hadamard code $[[96,6,8]]$ and binomial 4D Koszul codes ($k=6$) incur high physical-qubit overhead ($37$--$68$ physical qubits per logical qubit). We introduce a 4-cycle-free ($c_4=0$) family of \emph{trinomial} 4D Koszul codes over $\F_2[\Z_L]$ with stabilizer weight $w_S=9$, bilateral metacheck weight $w_M=12$, and a universal Depth-13 interleaved syndrome-extraction circuit valid for all $L$. We prove a multiplicative Sidon rate ceiling $k/n \le (1+\sqrt{4L-3})/(2L)$ for connected $c_4=0$ cyclic trinomial 4D Koszul codes and show by exhaustive enumeration that $K_{186}=[[186,30,9^*]]$ ($L=31$, data rate $16.13\%$, $14.47$ total physical qubits per logical) achieves the global rate optimum of this class; higher-distance family members include $K_{270}=[[270,24,\le 12]]$, $K_{378}=[[378,36,\le 12]]$, and $K_{558}=[[558,42,\le 13]]$. We certify $d_X=d_Z=9^*$ exactly via mixed-integer linear programming for $K_{186}$ and prove $d_{\mathrm{circ}}\in[5,9]$ bilaterally for its Depth-13 circuit via exhaustive $4.71\times 10^6$-pair meet-in-the-middle auditing and randomized BP+OSD probing. We further prove that all $L$ cyclically shifted Hodge involutions $J_s:(ij,x)\mapsto(\overline{ij},s-x)$ implement phase-free, full-rank Depth-1 transversal \texttt{Fold-CZ} gates decomposing into $k/2$ disjoint logical \texttt{CZ} pairs and spanning an $\F_{2^m}^\times$ logical entangling algebra, and we demonstrate a deterministic 30-logical single-shot in-place escape $6\times[[31,5,6^*/7^*]]\to K_{186}$. Under identical sustained $R=32$, window-$W=2$ streaming Stim simulations with zero ordered-statistics decoding (0.00\% OSD), $K_{186}$, $K_{270}$, and $K_{378}$ outperform $[[96,6,8]]$ by $4.07\times$--$10.09\times$ in normalized logical error rate ($8.67\times$--$15.37\times$ in total-qubit-weighted error) under standard superconducting \texttt{SI1000-1x} noise at $p=2\times 10^{-3}$, and achieve strictly sub-$10^{-6}$ sustained streaming error at $p=10^{-3}$ (upper 95\% Wilson bound $\le 8.93\times 10^{-7}$). A controlled measurement-noise ablation ($p_{\mathrm{meas}}\in[p,10p]$) falsifies a measurement-only explanation and establishes that superconducting gate-idling suppression ($p_{\mathrm{idle}}=p/10$) neutralizes the Depth-13 tick overhead.
+Four-dimensional (4D) homological quantum low-density parity-check (qLDPC) codes provide bilateral metachecks for constant-window single-shot decoding, yet binomial 4D constructions ($k=6$) require $37$--$68$ physical qubits per logical qubit. We construct a 4-cycle-free ($c_4=0$) family of trinomial 4D Koszul codes over $\F_2[\Z_L]$ with stabilizer weight $w_S=9$, bilateral metacheck weight $w_M=12$, and a provably universal $L$-independent Depth-13 interleaved extraction circuit. We prove a multiplicative Sidon bound $k/n\le (1+\sqrt{4L-3})/(2L)$ for individually connected $c_4=0$ cyclic trinomial 4D Koszul codes and show by exhaustive enumeration that $K_{186}=[[186,30,9^*]]$ ($L=31$, rate $16.13\%$, $14.47$ physical qubits/logical) attains the global rate optimum of this class; larger-block members include $K_{270}=[[270,24,\le 12]]$, $K_{378}=[[378,36,\le 12]]$, and $K_{558}=[[558,42,\le 13]]$. We certify $d_X=d_Z=9^*$ via MILP and prove $d_{\mathrm{circ}}\in[5,9]$ bilaterally for $K_{186}$ Depth-13 on both $R=1$ and $R=2$ circuits ($17.25\times 10^6$ pairs on $R=2$). All $L$ shifted Hodge involutions $J_s$ implement phase-free, full-rank Depth-1 \texttt{Fold-CZ} layers spanning $\F_{2^m}$ for $K_{186},K_{270},K_{378}$ ($31,15,63$ distinct logical actions) and $\F_4\times\F_{32}$ with Depth-2 sub-block selectivity for $K_{558}$, alongside a deterministic 30-logical in-place escape into $K_{186}$. Under sustained $R=32,W=2$ \texttt{SI1000-1x} streaming at $p=2\times 10^{-3}$ ($0\%$ OSD), storing $36$ logicals in $K_{378}$ uses $882$ vs.\ $1{,}344$ qubits ($-34.4\%$) and cuts 32-round failure risk $9.8\times$ ($0.62\%$ vs.\ $6.08\%$) over six $[[96,6,8^*]]$ blocks, while a $2\times 2$ factorial ablation isolates gate-idling suppression ($p_{\mathrm{idle}}=p/10$) as the causal driver.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction and Algebraic Construction}
 
-Fault-tolerant quantum memories based on two-dimensional (2D) high-rate qLDPC codes---including bivariate bicycle (BB) codes such as IBM's Gross code $[[144,12,12]]$~\cite{bravyi2024high}, non-abelian Mitten codes such as $[[150,30,10]]$~\cite{mitten2026}, and ultra-high-rate static-qubit codes~\cite{pecorari2026}---substantially reduce spatial qubit overhead relative to surface codes, but lack bilateral metachecks and therefore require $\Theta(d)$ measurement rounds per decoding block (or heavyweight post-processing such as OSD/ILP). Conversely, four-dimensional (4D) homological codes equipped with bilateral metachecks support constant-window single-shot decoding~\cite{bombin2015,campbell2019,lin2025amc,microsoft4d2025,sampaio2026escape}, yet binomial 4D constructions ($w_S=6$) suffer from a structural capacity bottleneck of $k=6$ logical qubits per block, requiring $37.33$ total physical qubits per logical qubit for Microsoft's 4D Hadamard code $[[96,6,8]]$ and $67.67$ for the $d=11$ binomial Koszul code $[[174,6,11]]$~\cite{sampaio2026escape}.
+Quantum low-density parity-check (qLDPC) codes~\cite{tillich2014,breuckmann2021review,panteleev2021,panteleev2022,leverrier2022,dinur2023} dramatically reduce the physical-qubit overhead of fault-tolerant quantum memories relative to two-dimensional (2D) surface codes~\cite{dennis2002}. Recent 2D high-rate constructions---including bivariate bicycle (BB) codes such as IBM's Gross code $[[144,12,12]]$~\cite{bravyi2024high}, non-abelian Mitten codes such as $[[150,30,10]]$~\cite{bhardwaj2026mitten}, and ultra-high-rate static-qubit codes~\cite{pecorari2026}---achieve strong spatial compression, but lack bilateral metachecks and therefore require $\Theta(d)$ measurement rounds per decoding block or heavyweight post-processing such as ordered-statistics decoding (OSD)~\cite{roffe2020}, localized statistics decoding (LSD)~\cite{hillmann2025}, or integer linear programming (ILP).
 
-In this work, we break the $k=6$ binomial ceiling by elevating the four boundary operators of the 4D multivariate Koszul complex over the cyclic group algebra $R_L = \F_2[x]/(x^L-1)$ (odd $L$) from weight-2 binomials to weight-3 \emph{trinomials} $f_i(x)=1+x^{a_i}+x^{b_i}$ ($i\in\{0,1,2,3\}$). Let $A_i = \mathrm{circ}(f_i)\in\F_2^{L\times L}$ be the corresponding circulant matrices. The 5-term Koszul chain complex
+Conversely, higher-dimensional homological product and group-algebra complexes equipped with metachecks enable constant-window single-shot decoding~\cite{dennis2002,bravyi2014homological,bombin2015,campbell2019,quintavalle2021,breuckmann2022hyperbolic,gu2024singleshot}. While asymptotically good single-shot constructions require large finite blocklengths or heavy checks, compact four-dimensional (4D) abelian constructions---including Abelian multi-cycle (AMC) codes~\cite{lin2025amc}, Microsoft's 4D geometric Hadamard code $[[96,6,8]]$~\cite{aasen2025microsoft4d}, and binomial 4D Koszul codes~\cite{sampaio2026code,sampaio2026escape}---bring bilateral single-shot error correction into the $n\sim 100$--$200$ regime. However, weight-6 binomial 4D constructions suffer from a structural capacity bottleneck of $k=6$ logical qubits per block, requiring $37.33$ total physical qubits per logical qubit for $[[96,6,8]]$ and $67.67$ for the $d=11$ binomial Koszul code $[[174,6,11]]$~\cite{sampaio2026escape}.
+
+Building on the abelian homological framework of Refs.~\cite{lin2025amc,aasen2025microsoft4d,breuckmann2021balanced}, we break the $k=6$ binomial ceiling by elevating the four boundary operators of the 4D multivariate Koszul complex over the cyclic group algebra $R_L = \F_2[x]/(x^L-1)$ (odd $L$) from weight-2 binomials to weight-3 \emph{trinomials} $f_i(x)=1+x^{a_i}+x^{b_i}$ ($i\in\{0,1,2,3\}$). Let $A_i = \mathrm{circ}(f_i)\in\F_2^{L\times L}$ be the circulant matrix with entries $(A_i)_{u, (u+e)\bmod L}=1$ for $e\in\{0,a_i,b_i\}$. The 5-term Koszul chain complex
 \begin{equation}
 R_L \xrightarrow{\partial_4} R_L^4 \xrightarrow{\partial_3} R_L^6 \xrightarrow{\partial_2} R_L^4 \xrightarrow{\partial_1} R_L
+\label{eq:koszul_complex}
 \end{equation}
-assigns $n=6L$ data qubits to the six bivariate sectors $\Lambda^2(\{0,1,2,3\})=\{01,02,03,12,13,23\}$, $m_Z=4L$ $Z$-checks to $H_Z=\partial_2$, $m_X=4L$ $X$-checks to $H_X=\partial_3^T$, and bilateral metachecks $M_Z=\partial_1=[A_0,A_1,A_2,A_3]$ and $M_X=\partial_4^T=[A_0^T,A_1^T,A_2^T,A_3^T]$ satisfying $H_XH_Z^T=0$, $M_ZH_Z=0$, and $M_XH_X=0$ identically over $\F_2$. Each stabilizer has weight $w_S=9$ (data-qubit degree $6$ per sector), each metacheck has weight $w_M=12$, and the total physical qubit count (data plus all $X$ and $Z$ ancillas) is $Q_{\mathrm{tot}}=14L$.
+assigns $n=6L$ data qubits to the six bivariate sectors $\Lambda^2(\{0,1,2,3\})=\{01,02,03,12,13,23\}$, $m_Z=4L$ $Z$-checks to $H_Z=\partial_2$, $m_X=4L$ $X$-checks to $H_X=\partial_3^T$, and bilateral metachecks $M_Z=\partial_1=[A_0,A_1,A_2,A_3]$ and $M_X=\partial_4^T=[A_0^T,A_1^T,A_2^T,A_3^T]$ satisfying $H_XH_Z^T=0$, $M_ZH_Z=0$, and $M_XH_X=0$ identically over $\F_2$. Each stabilizer has weight $w_S=9$ (uniform data-qubit degree $6$ per sector), each metacheck has weight $w_M=12$, and the total physical qubit count (data plus all $X$ and $Z$ ancillas) is $Q_{\mathrm{tot}}=14L$.
 
-For odd $L$, $R_L$ is semisimple and decomposes by the Chinese Remainder Theorem into finite fields. Letting $g(x)=\gcd(x^L-1,f_0,f_1,f_2,f_3)$ with $\deg(g)=m$, the homology in degree $2$ has dimension
+For odd $L$, $R_L$ is semisimple and decomposes by the Chinese Remainder Theorem (CRT) into finite fields. Letting $g(x)=\gcd(x^L-1,f_0,f_1,f_2,f_3)$ with $\deg(g)=m$, the degree-2 homology has dimension
 \begin{equation}
 k = \binom{4}{2}\deg(g) = 6m, \qquad R_{\mathrm{data}} = \frac{k}{n} = \frac{m}{L}.
 \label{eq:koszul_dim}
 \end{equation}
-Crucially, unlike binomials $1+x^{s_i}$ (whose only universal common root is $x=1$, yielding $m=1\Rightarrow k=6$), trinomials can vanish on irreducible cyclotomic factors of degree $m\ge 4$ while eliminating the trivial sector ($f_i(1)=1\ne 0$) and avoiding all length-4 Tanner cycles ($c_4=0$). Table~\ref{tab:family} summarizes the four explicit 4-cycle-free family members discovered by factor-driven algebraic search.
+Unlike binomials $1+x^{s_i}$ (whose universal common root is $x=1$, yielding $m=1\Rightarrow k=6$), trinomials vanish on higher-degree cyclotomic factors ($m\ge 4$) while eliminating the trivial character ($f_i(1)=1\ne 0$) and avoiding all length-4 Tanner cycles ($c_4=0$). Table~\ref{tab:family} summarizes the four explicit 4-cycle-free family members; all code matrices, serialized witnesses, enumeration scripts, and raw simulation datasets are archived in the companion repository~\cite{sampaio2026trinomial}.
 
 \begin{table*}[t]
 \centering
-\caption{Parameters of the 4-cycle-free ($c_4=0/0$) 4D trinomial Koszul single-shot family ($w_S=9$, bilateral metachecks $w_M=12$, universal Depth-13 CX extraction) compared against Microsoft 4D Hadamard~\cite{microsoft4d2025}, IBM Gross~\cite{bravyi2024high}, and Caltech Mitten~\cite{mitten2026}. Total physical qubits include all stabilizer ancillas ($Q_{\mathrm{tot}}=14L$ for trinomial 4D Koszul). Asterisks ($^*$) denote MILP-certified exact distances.}
+\caption{Parameters of the 4-cycle-free ($c_4=0/0$) 4D trinomial Koszul single-shot family ($w_S=9$, bilateral metachecks $w_M=12$, universal Depth-13 CX extraction) compared against Microsoft 4D Hadamard~\cite{aasen2025microsoft4d}, IBM Gross~\cite{bravyi2024high}, and Caltech Mitten~\cite{bhardwaj2026mitten}. Total physical qubits include all stabilizer ancillas ($Q_{\mathrm{tot}}=14L$). Asterisks ($^*$) denote MILP-certified exact distances; upper bounds ($\le d$) are supported by serialized verified logical witnesses~\cite{sampaio2026trinomial}. Fold-CZ counts report logical pairs per gate and distinct logical actions (out of $L$ physical shifts).}
 \label{tab:family}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccccc}
 \toprule
-Code & $L$ & $[[n,k,d]]$ & Rate $k/n$ & $Q_{\mathrm{tot}}$ & $Q_{\mathrm{tot}}/k$ & $w_S/w_M$ & $c_4$ & $D_{\mathrm{CX}}$ & Depth-1 \texttt{CZ}s & Defining Polynomials $(0,a_i,b_i)$ \\
+Code & $L$ & $[[n,k,d]]$ & $k/n$ & $Q_{\mathrm{tot}}$ & $Q_{\mathrm{tot}}/k$ & $w_S/w_M$ & $c_4$ & $D_{\mathrm{CX}}$ & Depth-1 \texttt{CZ}s (actions) & Defining Polynomials $(0,a_i,b_i)$ \\
 \midrule
-\textbf{$K_{186}$} (Sidon opt.) & 31 & $[[186,30,9^*]]$ & \textbf{16.13\%} & 434 & \textbf{14.47} & 9/12 & 0/0 & 13 & 15 ($31$ shifts) & $(0,1,18),(0,2,5),(0,4,10),(0,8,20)$ \\
-\textbf{$K_{270}$} & 45 & $[[270,24,\le 12]]$ & 8.89\% & 630 & 26.25 & 9/12 & 0/0 & 13 & 12 ($45$ shifts) & $(0,6,13),(0,28,36),(0,11,12),(0,26,42)$ \\
-\textbf{$K_{378}$} & 63 & $[[378,36,\le 12]]$ & 9.52\% & 882 & 24.50 & 9/12 & 0/0 & 13 & 18 ($63$ shifts) & $(0,3,13),(0,6,26),(0,12,52),(0,24,41)$ \\
-\textbf{$K_{558}$} & 93 & $[[558,42,\le 13]]$ & 7.53\% & 1302 & 31.00 & 9/12 & 0/0 & 13 & 21 ($93$ shifts) & $(0,1,20),(0,2,40),(0,4,80),(0,8,67)$ \\
+\textbf{$K_{186}$} (opt.) & 31 & $[[186,30,9^*]]$ & \textbf{16.13\%} & 434 & \textbf{14.47} & 9/12 & 0/0 & 13 & 15 ($31/31$) & $(0,1,18),(0,2,5),(0,4,10),(0,8,20)$ \\
+\textbf{$K_{270}$} & 45 & $[[270,24,\le 12]]$ & 8.89\% & 630 & 26.25 & 9/12 & 0/0 & 13 & 12 ($15/45$) & $(0,6,13),(0,28,36),(0,11,12),(0,26,42)$ \\
+\textbf{$K_{378}$} & 63 & $[[378,36,\le 12]]$ & 9.52\% & 882 & 24.50 & 9/12 & 0/0 & 13 & 18 ($63/63$) & $(0,3,13),(0,6,26),(0,12,52),(0,24,41)$ \\
+\textbf{$K_{558}$} & 93 & $[[558,42,\le 13]]$ & 7.53\% & 1302 & 31.00 & 9/12 & 0/0 & 13 & 21 ($93/93$) & $(0,1,20),(0,2,40),(0,4,80),(0,8,67)$ \\
 \midrule
-MS-96 Hadamard & 16 & $[[96,6,8^*]]$ & 6.25\% & 224 & 37.33 & 6/8 & --- & 8 & 3 & 4D binomial Hadamard~\cite{microsoft4d2025} \\
-IBM Gross (2D) & 72 & $[[144,12,12^*]]$ & 8.33\% & 288 & 24.00 & 6/--- & 0/0 & 7 & --- & 2D BB, no metachecks~\cite{bravyi2024high} \\
-Mitten (2D) & 30 & $[[150,30,10]]$ & 20.00\% & 300 & 10.00 & 9/--- & --- & --- & --- & 2D non-abelian, $O(d)$ + ILP~\cite{mitten2026} \\
+MS-96~\cite{aasen2025microsoft4d} & 16 & $[[96,6,8^*]]$ & 6.25\% & 224 & 37.33 & 6/8 & --- & 8 & 3 & 4D binomial Hadamard \\
+IBM Gross~\cite{bravyi2024high} & 72 & $[[144,12,12^*]]$ & 8.33\% & 288 & 24.00 & 6/--- & 0/0 & 7 & --- & 2D BB, no metachecks \\
+Mitten~\cite{bhardwaj2026mitten} & 30 & $[[150,30,10]]$ & 20.00\% & 300 & 10.00 & 9/--- & --- & --- & --- & 2D non-abelian, $O(d)$ + ILP \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
 
 \section{The Sidon Rate Barrier and Structural Optimality}
 
-A natural question is how high the rate $R_{\mathrm{data}}=m/L$ can be pushed within connected 4-cycle-free cyclic trinomial 4D Koszul complexes. We establish a sharp combinatorial ceiling.
+How high can the data rate $R_{\mathrm{data}}=m/L$ be pushed within cyclic trinomial 4D Koszul complexes? We distinguish two connectivity notions: a single trinomial $f(x)=1+x^a+x^b\in R_L$ is \emph{individually connected} if $\gcd(a,b,L)=1$ (equivalently, its circulant graph on $\Z_L$ is connected), whereas a quadruple $(f_0,f_1,f_2,f_3)$ is \emph{collectively connected} if $\gcd(a_0,b_0,\dots,a_3,b_3,L)=1$ (equivalently, the joint Tanner graph is connected). All four trinomials in every code of Table~\ref{tab:family} are individually connected ($\gcd(a_i,b_i,L)=1$ for all $i$). Whenever \emph{at least one} trinomial in a cyclic Koszul complex is individually connected, the common root set obeys a sharp multiplicative Sidon bound.
 
 \begin{theorem}[Multiplicative Sidon Barrier]
-Let $f(x)=1+x^a+x^b\in\F_2[x]/(x^L-1)$ be a connected trinomial ($\gcd(a,b,L)=1$, odd $L$) vanishing on a set $S\subset \mu_L$ of $m=|S|$ distinct $L$-th roots of unity in $\overline{\F}_2$. Then the pairwise ratios $\{\alpha/\beta : \alpha\ne\beta\in S\}$ are distinct in $\mu_L\setminus\{1\}$, hence $S$ is a multiplicative Sidon set and
-\begin{equation}
-m(m-1) \le L-1 \implies R_{\mathrm{data}} = \frac{m}{L} \le \frac{1+\sqrt{4L-3}}{2L} = O(L^{-1/2}).
+Let $f(x)=1+x^a+x^b\in\F_2[x]/(x^L-1)$ (odd $L$) be an individually connected trinomial ($\gcd(a,b,L)=1$) vanishing on a set $S\subset \mu_L$ of $m=|S|$ distinct $L$-th roots of unity in $\overline{\F}_2$. Then the $m(m-1)$ ordered pairwise ratios $\{\alpha/\beta : \alpha\ne\beta\in S\}$ are pairwise distinct in $\mu_L\setminus\{1\}$; hence $S$ is a multiplicative Sidon set and
+\begin{align}
+m(m-1) &\le L-1, \nonumber \\
+R_{\mathrm{data}} = \frac{m}{L} &\le \frac{1+\sqrt{4L-3}}{2L} = O(L^{-1/2}).
 \label{eq:sidon}
-\end{equation}
+\end{align}
 \end{theorem}
 \begin{proof}
-Suppose $\alpha_1/\beta_1 = \alpha_2/\beta_2 = \lambda\ne 1$ for distinct pairs in $S$, so $\alpha_2 = \lambda\alpha_1$ and $\beta_2=\lambda\beta_1$. Since $f(\alpha_1)=f(\alpha_2)=0$, we have $\alpha_1^a + \alpha_1^b = 1$ and $\lambda^a \alpha_1^a + \lambda^b \alpha_1^b = 1$. If $\lambda^a = \lambda^b$, then $\lambda^a(\alpha_1^a+\alpha_1^b)=\lambda^a=1$, so $\lambda^a=\lambda^b=1$, contradicting $\gcd(a,b,L)=1$ and $\lambda\ne 1$. Otherwise $\alpha_1^a = (1+\lambda^b)/(\lambda^a+\lambda^b)$ is uniquely determined by $\lambda$, forcing $\alpha_1^a = \beta_1^a$ and similarly $\alpha_1^b=\beta_1^b$, whence $(\alpha_1/\beta_1)^a=(\alpha_1/\beta_1)^b=1$, again contradicting $\gcd(a,b,L)=1$ for $\alpha_1\ne\beta_1$. Thus the $m(m-1)$ ordered ratios are pairwise distinct elements of $\mu_L\setminus\{1\}$.
+Suppose $\alpha_1/\beta_1 = \alpha_2/\beta_2 = \lambda\in\mu_L\setminus\{1\}$ for two ordered pairs $(\alpha_1,\beta_1)$ and $(\alpha_2,\beta_2)$ in $S$, so that $\alpha_1 = \lambda\beta_1$ and $\alpha_2 = \lambda\beta_2$. Since $f(\beta_i)=0$ and $f(\lambda\beta_i)=0$ for each $i\in\{1,2\}$, we obtain the $2\times 2$ linear system over $\overline{\F}_2$:
+\begin{equation*}
+\begin{pmatrix}
+1 & 1 \\
+\lambda^a & \lambda^b
+\end{pmatrix}
+\begin{pmatrix}
+\beta_i^a \\
+\beta_i^b
+\end{pmatrix}
+=
+\begin{pmatrix}
+1 \\
+1
+\end{pmatrix}, \qquad i\in\{1,2\}.
+\end{equation*}
+If the matrix were singular ($\lambda^a=\lambda^b$), the second row would give $\lambda^a(\beta_i^a+\beta_i^b)=\lambda^a\cdot 1=1$, forcing $\lambda^a=\lambda^b=1$. Because $\gcd(a,b,L)=1$, there exist integers $u,v$ with $ua+vb\equiv 1\pmod L$, whence $\lambda=\lambda^{ua+vb}=1$, contradicting $\lambda\ne 1$. Thus $\lambda^a\ne\lambda^b$ and the system has a unique solution, forcing $\beta_1^a=\beta_2^a$ and $\beta_1^b=\beta_2^b$. Equivalently, $(\beta_1/\beta_2)^a=(\beta_1/\beta_2)^b=1$, which by $\gcd(a,b,L)=1$ yields $\beta_1=\beta_2$ and hence $\alpha_1=\lambda\beta_1=\lambda\beta_2=\alpha_2$. Therefore all $m(m-1)$ ordered ratios are distinct elements of $\mu_L\setminus\{1\}$.
 \end{proof}
 
-Equation~\eqref{eq:sidon} excludes every odd $L\ge 45$ from attaining $R_{\mathrm{data}}\ge 5/31 = 16.13\%$ (since at $L=45$, $m\le 7\Rightarrow 7/45=15.56\%<16.13\%$). Exhaustive algebraic enumeration of all connected $c_4=0$ cyclic trinomial quadruples across all remaining odd $L<45$ ($L\in\{7,9,\dots,43\}$) confirms that no smaller odd $L$ admits a connected $c_4=0$ instance with $R_{\mathrm{data}}\ge 16.13\%$. Consequently, \textbf{$K_{186}=[[186,30,9^*]]$ attains the exact global rate optimum of connected 4-cycle-free cyclic trinomial 4D Koszul codes} (Fig.~\ref{fig:fig1}(a)).
+To eliminate all length-4 Tanner cycles ($c_4=0$) in $H_Z$ and $H_X$, the four trinomials must furthermore have pairwise disjoint nonzero modular difference sets, consuming $4\times 6=24$ distinct nonzero residues in $\Z_L\setminus\{0\}$; this immediately excludes every odd $L<25$. At the upper end, Eq.~\eqref{eq:sidon} excludes every odd $L\ge 45$ containing at least one individually connected trinomial from reaching $R_{\mathrm{data}}\ge 5/31 = 16.13\%$ (at $L=45$, $m\le 7\Rightarrow 7/45=15.56\%<16.13\%$). Exhaustive algebraic enumeration~\cite{sampaio2026trinomial} across all remaining odd $L\in\{25,27,\dots,43\}$---testing \emph{both} individually connected trinomials and collectively-connected-only quadruples---finds zero $c_4=0$ instances with $R_{\mathrm{data}}\ge 5/31$ for $L\ne 31$, and $2{,}430$ individually connected quadruples at $L=31$ (all achieving $m=5$, $R_{\mathrm{data}}=5/31$). Consequently, \textbf{$K_{186}=[[186,30,9^*]]$ attains the exact global rate optimum of individually connected $c_4=0$ cyclic trinomial 4D Koszul codes} (Fig.~\ref{fig:fig1}(a)).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig1_family_sidon_pareto.png}
-\caption{(a) Multiplicative Sidon ceiling $R\le\lfloor(1+\sqrt{4L-3})/2\rfloor/L$ and the four $c_4=0$ 4D trinomial Koszul codes, illustrating the global optimality of $K_{186}$ ($16.13\%$). (b) Total physical qubits per logical qubit versus normalized logical error rate $\epsilon_L$ under standard superconducting \texttt{SI1000-1x} ($p=2\times 10^{-3}$, $R=32$, sustained sliding-window $W=2$, $0.00\%$ OSD) with 95\% Wilson confidence intervals.}
+\caption{(a) Multiplicative Sidon ceiling $R\le\lfloor(1+\sqrt{4L-3})/2\rfloor/L$ and the four $c_4=0$ 4D trinomial Koszul codes, illustrating the global optimality of $K_{186}$ ($16.13\%$). (b) Total physical qubits per logical qubit $Q_{\mathrm{tot}}/k$ versus normalized per-logical-qubit per-round equivalent error rate $\epsilon_L$ under standard superconducting \texttt{SI1000-1x} ($p=2\times 10^{-3}$, $R=32$, sustained sliding-window $W=2$, $0.00\%$ OSD) with 95\% Wilson confidence intervals.}
 \label{fig:fig1}
 \end{figure*}
 
-\begin{remark}[Geometric Extensions Beyond Cyclic Groups]
-Moving from $\Z_L$ to elementary abelian 3-groups illuminates the $c_4=0$ geometry directly. On $\Z_3^3$ ($n=162$), four $c_4=0$ trinomials consume $4\times 3=12$ disjoint projective directions of $PG(2,3)$ (13 points total), whereas any nontrivial character vanishes on a projective line of 4 points, leaving only $9<12$ nonzero directions and forcing $k=0$ by pigeonhole. Lifting to $\Z_3^4$ ($PG(3,3)$, 40 directions, 27 outside $\ker\chi$, margin $+15$) removes this obstruction and yields a connected $c_4=0$, $w_S=9$ code $[[486,36,\le 12]]$ ($31.50$ physical qubits/logical). Cyclic tetranomials ($w_S=12$) bypass Eq.~\eqref{eq:sidon} (e.g., $[[210,48,\le 7]]$ at $22.86\%$) but introduce $c_4>2200$ and degrade distance, motivating non-scalar matrix constructions for future generations.
+\begin{remark}[Generalized Difference Ceiling and Extensions]
+More generally, a $c_4=0$ cyclic 4D Koszul complex $K(A_0,A_1,A_2,A_3)$ with polynomial weights $(w_0,w_1,w_2,w_3)$ requires $\sum_{i=0}^3 w_i(w_i-1)\le L-1$ distinct nonzero differences ($L\ge 9$ for binomials, $L\ge 25$ for trinomials, and $L\ge 49$, i.e.\ $n\ge 294$, for tetranomials). Cyclic tetranomials ($w_S=12$) below $L=49$ bypass Eq.~\eqref{eq:sidon} (e.g., $[[126,36,\le 7]]$ at $28.57\%$ and $[[210,48,\le 7]]$ at $22.86\%$) but necessarily accumulate $c_4>2{,}300$ and degrade distance. Moving to elementary abelian 3-groups illuminates the $c_4=0$ geometry directly: on $\Z_3^3$ ($n=162$), four $c_4=0$ trinomials consume $12$ disjoint projective directions of $PG(2,3)$ ($13$ points), whereas any nontrivial character vanishes on a line of $4$ points, leaving only $9<12$ nonzero directions and forcing $k=0$ by pigeonhole; lifting to $\Z_3^4$ ($PG(3,3)$, $40$ directions, $27$ outside $\ker\chi$) yields a connected $c_4=0$, $w_S=9$ code $[[486,36,\le 12]]$ ($31.50$ physical qubits/logical).
 \end{remark}
 
 \section{Universal Depth-13 Extraction and Distance Certificates}
 
-Because each data qubit participates in $6$ $Z$-checks and $6$ $X$-checks, naive sequential syndrome extraction ($Z$ then $X$) requires Depth $9+9=18$ CX layers and introduces severe idle decoherence. By formulating the 72 sector-level CX incidence slots (6 sectors $\times$ 12 terms) as a commutation-preserving integer coloring problem independent of $L$, simulated annealing yields a \textbf{universal Depth-13 interleaved schedule} (Table~\ref{tab:sched}) with only one idle tick per data qubit per round. Because the schedule depends solely on the combinatorial index $(ij,\text{type},\text{check},\text{term})$, it applies identically to every odd $L$ without re-optimization. We verified $100\%$ deterministic noiseless syndrome and observable preservation in Stim~1.16 across both bases for all four family members ($K_{186}$, $K_{270}$, $K_{378}$, $K_{558}$).
+Because each data qubit participates in $6$ $Z$-checks and $6$ $X$-checks, naive sequential syndrome extraction ($Z$ then $X$) requires Depth $9+9=18$ CX layers. We compress extraction to Depth 13 universally for every cyclic trinomial 4D Koszul code via a single $L$-independent combinatorial schedule.
+
+\begin{theorem}[Universal $L$-Independent Depth-13 Extraction]
+Let $T\in\{0,\dots,12\}^{6\times 12}$ be the sector-slot tick matrix of Table~\ref{tab:sched}, where for each sector $\pi=\{a,b\}$ with complement $\{c,d\}$, slots $0..2$ and $3..5$ schedule the three terms of $Z_a$ (via $A_b$) and $Z_b$ (via $A_a$), while slots $6..8$ and $9..11$ schedule the three terms of $X_c$ (via $A_d^T$) and $X_d$ (via $A_c^T$). For \emph{every} odd $L$ and \emph{every} quadruple of trinomials $(f_0,f_1,f_2,f_3)$, applying \texttt{CX} gates at tick $T_{\pi,s}$ implements a collision-free, commutation-preserving Depth-13 syndrome-extraction round with exactly $1$ idle tick per data qubit and $4$ idle ticks per ancilla.
+\end{theorem}
+\begin{proof}
+Three $L$-independent combinatorial properties of Table~\ref{tab:sched} suffice and are verified directly on the $6\times 12$ table~\cite{sampaio2026trinomial}:
+(i) \emph{Sector disjointness:} every row $\pi\in\{0..5\}$ contains $12$ distinct ticks in $\{0,\dots,12\}$, so each data qubit executes $12$ \texttt{CX} gates without collision and idles for exactly $13-12=1$ tick per round.
+(ii) \emph{Ancilla disjointness:} for each check index $c\in\{0..3\}$ and type $Z$ (resp.\ $X$), the $9$ slots incident on $Z_c$ (resp.\ $X_c$) across its three adjacent sectors carry $9$ distinct ticks in $\{0,\dots,12\}$, so each ancilla executes $9$ \texttt{CX} gates without collision and idles for $13-9=4$ ticks per round.
+(iii) \emph{$L$-independent $X$--$Z$ crossing parity:} a check $Z_i(u)$ and a check $X_j(v)$ share zero sectors when $i=j$. When $i\ne j$, letting $\{k,l\}=\{0,1,2,3\}\setminus\{i,j\}$, $Z_i(u)$ and $X_j(v)$ overlap exclusively on the two sectors $\pi_1=\{i,k\}$ (coupling via $A_k$ and $A_l^T$) and $\pi_2=\{i,l\}$ (coupling via $A_l$ and $A_k^T$). For every pair of term indices $(t_1,t_2)\in\{0,1,2\}^2$, the shift condition $u+s_{k,t_1}\equiv v-s_{l,t_2}\pmod L$ in $\pi_1$ is identical to $u+s_{l,t_2}\equiv v-s_{k,t_1}\pmod L$ in $\pi_2$, so collisions occur in exact $L$-independent pairs $(q_1,q_2)\in\pi_1\times\pi_2$. Table~\ref{tab:sched} satisfies the ordering parity
+\begin{equation}
+\big(T_{Z_i,\pi_1,t_1} < T_{X_j,\pi_1,t_2}\big) \iff \big(T_{Z_i,\pi_2,t_2} < T_{X_j,\pi_2,t_1}\big)
+\end{equation}
+across all $12\times 9 = 108$ ordered tuples $(i\ne j,t_1,t_2)$, guaranteeing that an even number of shared data qubits undergo $Z$-before-$X$ coupling and hence that all $Z$ and $X$ stabilizer measurements commute identically for every $L$ and every trinomial quadruple.
+\end{proof}
+
+We additionally verified $100\%$ deterministic noiseless syndrome and observable preservation in Stim~1.16~\cite{gidney2021stim} across both bases for all four family members ($K_{186}$, $K_{270}$, $K_{378}$, $K_{558}$).
 
 \begin{table}[h]
 \centering
-\caption{Universal Depth-13 interleaved CX tick matrix ($0\dots 12$) for any 4D trinomial Koszul code. For each sector $\pi=(a,b)$ with complement $(c,d)$, columns 0--5 schedule the 3 terms of $Z_a$ and 3 terms of $Z_b$; columns 6--11 schedule the 3 terms of $X_c$ and 3 terms of $X_d$.}
+\caption{Universal Depth-13 interleaved CX tick matrix ($0\dots 12$) for Theorem~2. For each sector $\pi=\{a,b\}$ with complement $\{c,d\}$, columns 0--5 schedule the 3 terms of $Z_a$ and 3 terms of $Z_b$; columns 6--11 schedule the 3 terms of $X_c$ and 3 terms of $X_d$.}
 \label{tab:sched}
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
 \begin{tabular}{lcccccccccccc}
 \toprule
 Sector & \multicolumn{6}{c}{$Z$-check slots} & \multicolumn{6}{c}{$X$-check slots} \\
@@ -117,52 +156,72 @@ $(2,3)$ & 7 & 2 & 4 & 12 & 11 & 0 & 9 & 6 & 5 & 3 & 10 & 8 \\
 \end{tabular}
 \end{table}
 
-We maintain a strict distinction between proven lower bounds and heuristic upper bounds:
+We maintain a strict separation between proven lower bounds and heuristic upper bounds:
 \begin{itemize}
-\item \textbf{Static distances:} Using HiGHS mixed-integer linear programming (MILP), we certify \textbf{$d_X=9^*$ and $d_Z=9^*$ exactly} for $K_{186}$ (explicit weight-9 witnesses serialized in the repository). For $K_{270}$, $K_{378}$, and $K_{558}$, randomized information-set decoding (200 trials) establishes upper bounds $d\le 12$, $d\le 12$, and $d\le 13$, respectively; independent exhaustive auditing confirms $d=12$ for $K_{270}$, while exact lower-bound certification for $K_{378}$ and $K_{558}$ remains open.
-\item \textbf{Circuit-level distance of $K_{186}$ Depth-13:} On the $R=1$ \texttt{SD6} detector error model (248 detectors, 2,170 fault mechanisms per sector), an \emph{exhaustive} meet-in-the-middle audit over all $\binom{2170}{2}=2{,}353{,}365$ mechanism pairs per sector ($4.71\times 10^6$ pairs total) finds \textbf{zero} weight-$\le 4$ undetectable logical faults, mathematically proving $d_{\mathrm{circ}}\ge 5$ bilaterally. Randomized \texttt{BP+OSD-CS4} probing (60 trials per sector) on both $R=1$ and $R=2$ (4,154 mechanisms) yields an upper bound $d_{\mathrm{circ}}\le 9$ in both $Z$ and $X$. Accordingly, we conservatively report \textbf{$d_{\mathrm{circ}}\in[5,9]$} bilaterally rather than claiming full hook-freedom without a weight-5--8 proof.
+\item \textbf{Static distances:} Using HiGHS mixed-integer linear programming (MILP)~\cite{huangfu2018highs}, we certify \textbf{$d_X=9^*$ and $d_Z=9^*$ exactly} for $K_{186}$. For $K_{270}$, $K_{378}$, and $K_{558}$, randomized information-set decoding and \texttt{BP+OSD-CS4} probing yield serialized, independently verified logical witnesses establishing upper bounds $d_X,d_Z\le 12$ ($K_{270}$), $d_X,d_Z\le 12$ ($K_{378}$), and $d_X,d_Z\le 13$ ($K_{558}$)~\cite{sampaio2026trinomial}; exact MILP lower-bound certification for $n\ge 270$ remains open.
+\item \textbf{Circuit-level distance of $K_{186}$ Depth-13:} On the $R=1$ \texttt{SD6} detector error model (DEM; $248$ detectors, $2{,}170$ fault mechanisms per sector), an exhaustive meet-in-the-middle (MITM) audit over all $\binom{2170}{2}=2{,}353{,}365$ mechanism pairs per sector ($4.71\times 10^6$ pairs total) finds zero weight-$\le 4$ undetectable logical faults. Extending the exhaustive MITM audit to the $R=2$ \texttt{SD6} DEM ($372$ detectors, $4{,}154$ fault mechanisms, $\binom{4154}{2}=8{,}625{,}781$ pairs per sector, $17.25\times 10^6$ pairs total) likewise finds \textbf{zero} weight-$\le 4$ undetectable logical faults in both $Z$ and $X$, proving $d_{\mathrm{circ}}\ge 5$ bilaterally for $R\in\{1,2\}$. Randomized \texttt{BP+OSD-CS4} probing yields an upper bound $d_{\mathrm{circ}}\le 9$ bilaterally. We therefore report $d_{\mathrm{circ}}\in[5,9]$ for $R=1,2$ \texttt{SD6} circuits, noting that multi-round ($R>2$) and weight-$5$--$8$ certification remains open.
 \end{itemize}
 
 \section{Shifted Hodge Fold-CZ Algebra and 30-Logical Escape}
 
 \subsection{Full-Rank Depth-1 Shifted Hodge \texttt{Fold-CZ} Gates}
 
-Every 4D Koszul complex over $\F_2[\Z_L]$ carries $L$ fixed-point-free Hodge involutions parameterized by $s\in\Z_L$:
+Fold-transversal Clifford gates exploit $ZX$-dualities of symmetric CSS codes to execute constant-depth entangling logic without ancillas~\cite{moussa2016,breuckmann2024fold,eberhardt2024bb}. Every cyclic 4D Koszul complex over $R_L$ carries $L$ fixed-point-free Hodge involutions parameterized by $s\in\Z_L$:
 \begin{equation}
 J_s : (ij, x) \longmapsto (\overline{ij}, s - x \bmod L),
 \end{equation}
-pairing complementary sectors $01\leftrightarrow 23$, $02\leftrightarrow 13$, and $03\leftrightarrow 12$ with zero fixed points. Applying physical \texttt{CZ} across all $3L$ disjoint pairs defines a Depth-1 unitary $U_{J_s}=\prod_{\{q,J_s(q)\}}\mathrm{CZ}_{q,J_s(q)}$ acting symplectically as $(x,z)\mapsto(x,z+J_sx)$.
+pairing complementary sectors $01\leftrightarrow 23$, $02\leftrightarrow 13$, and $03\leftrightarrow 12$ without fixed points. Applying physical \texttt{CZ} across all $3L$ disjoint pairs defines a Depth-1 unitary $U_{J_s}=\prod_{\{q,J_s(q)\}}\mathrm{CZ}_{q,J_s(q)}$ acting symplectically as $(x,z)\mapsto(x,z+J_sx)$.
 
-\begin{theorem}[Finite-Field \texttt{Fold-CZ} Algebra]
-For each of $K_{186}$ ($L=31,m=5$), $K_{270}$ ($L=45,m=4$), and $K_{378}$ ($L=63,m=6$), all $L$ shifted involutions $J_s$ ($s\in\Z_L$) satisfy: (i) $H_X J_s \subseteq \mathrm{row}(H_Z)$ with zero intra-generator pair overlap (eliminating all Pauli phase flips), (ii) full logical rank $\mathrm{rank}_{\F_2}(M_{\log}(J_s))=k$ with zero diagonal $S$-gate components ($\mathrm{diag}(M_{\log})=0$), decomposing explicitly into $k/2$ disjoint logical \texttt{CZ} pairs ($15$, $12$, and $18$ pairs, respectively; $21$ pairs for $K_{558}$), and (iii) the symmetric logical matrices $\{M_{\log}(J_s)\}_{s\in\Z_L}$ span an $m$-dimensional $\F_2$-subspace isomorphic to the additive group of $\F_{2^m}$, yielding $2^m-1$ distinct full-rank Depth-1 logical entangling layers.
+\begin{theorem}[Shifted Hodge \texttt{Fold-CZ} Algebra]
+Let $K$ be any cyclic 4D Koszul code over $R_L$ (odd $L$) with $g(x)=\gcd(x^L-1,f_0,\dots,f_3)$ of degree $m$, quotient algebra $\mathcal{A}_g=\F_2[x]/(g(x))$, and logical dimension $k=6m$. Then for every $s\in\Z_L$:
+(i) $U_{J_s}$ preserves the code space with exact $+1$ stabilizer signs (zero intra-generator pair overlap, eliminating Pauli phase flips);
+(ii) in a canonical sector-separated symplectic logical basis $(L_X^{\mathrm{can}},L_Z^{\mathrm{sec}})$, the induced logical \texttt{CZ} matrix factors as $M_{\log}(J_s)=\Omega_3\otimes C_s$, where $\Omega_3$ swaps complementary sector triples $\{01,02,03\}\leftrightarrow\{23,13,12\}$ and $C_s\in\F_2^{m\times m}$ is symmetric, invertible, and represents multiplication by $x^s$ in $\mathcal{A}_g$; hence $\mathrm{rank}_{\F_2}(M_{\log}(J_s))=k$ and $\mathrm{diag}(M_{\log}(J_s))=0$, so each $U_{J_s}$ individually decomposes into $k/2=3m$ disjoint logical \texttt{CZ} pairs;
+(iii) the $L$ physical shifts induce $\mathrm{ord}_g(x)$ distinct logical actions spanning an $m$-dimensional $\F_2$-subspace isomorphic to $\mathcal{A}_g$. In particular, when $g(x)$ is irreducible ($K_{186},K_{270},K_{378}$), $\mathcal{A}_g\cong\F_{2^m}$ is a field and every Depth-2 composition $U_{J_0}U_{J_s}$ with $s\not\equiv 0\pmod{\mathrm{ord}_g(x)}$ retains full rank $k$; when $g(x)$ is reducible ($K_{558}$, $\mathcal{A}_g\cong\F_4\times\F_{32}$), zero divisors yield Depth-2 CRT sub-block selective entangling gates.
 \end{theorem}
+\begin{proof}
+(i) For any circulant $A_r$, reversing coordinates via $x\mapsto s-x$ conjugates $A_r$ to $A_r^T$, which maps every row of $H_X=\partial_3^T$ bijectively onto the corresponding row of $H_Z=\partial_2$: $H_X J_s = P_s H_Z$ for a permutation matrix $P_s$. Moreover, every $X$-stabilizer of Eq.~\eqref{eq:koszul_complex} is supported on the three 2-faces $\{(i,j),(i,k),(j,k)\}$ of a 3-cell $(i,j,k)$. Because every pair of distinct elements in $\{(i,j),(i,k),(j,k)\}$ shares an index, no two are complementary; hence $J_s(\mathrm{supp}(g_X))\cap\mathrm{supp}(g_X)=\emptyset$ identically for all $L$ and $s$. Zero intra-generator pair overlap forces the $\mathrm{CZ}$ phase factor $(-1)^{|g_X\cap J_s(g_X)|/2}=+1$ on every stabilizer~\cite{breuckmann2024fold}.
+(ii)--(iii) Setting $h(x)=(x^L-1)/g(x)$ and $h^*(x)=h(x^{-1})$, the cyclic shifts $\{x^t h(x)\}_{t=0}^{m-1}$ (resp.\ $\{x^t h^*(x)\}_{t=0}^{m-1}$) placed in each single sector $\pi\in\Lambda^2$ form a $6m$-dimensional $Z$-logical (resp.\ $X$-logical) basis with block-diagonal pairing $I_6\otimes P_0$ ($\det P_0=1$). Normalizing $L_X^{\mathrm{can}}=(I_6\otimes P_0^{-1})L_X^{\mathrm{sec}}$ yields a fixed canonical symplectic basis in which $J_s$ sends sector $\pi$ to $\overline{\pi}$ and $x^t h^*(x)\mapsto x^{s-t}h(x)$, giving $M_{\log}(J_s)=\Omega_3\otimes C_s$ with $\mathrm{diag}=0$ and $C_s$ invertible (since $x^s$ is a unit in $\mathcal{A}_g$). For any single $s$, CSS basis change on the three complementary sectors by $C_s^{-1}$ brings $M_{\log}(J_s)$ to $\Omega_3\otimes I_m$ ($3m$ disjoint logical \texttt{CZ} pairs), while in a single fixed basis where $C_0=I_m$, shifts $s\not\equiv 0$ act as distinct full-rank bipartite \texttt{CZ} layers $\Omega_3\otimes(C_0^{-1}C_s)$. Finally, $M_{\log}(J_0)\oplus M_{\log}(J_s)=\Omega_3\otimes(C_0\oplus C_s)$ corresponds to $1+x^s\in\mathcal{A}_g$, which is invertible whenever $\mathcal{A}_g$ is a field and $x^s\not\equiv 1\pmod g$.
+\end{proof}
 
-We independently verified $U_{J_0}$ on $K_{186}$ (93 physical \texttt{CZ}s) using exact \texttt{stim.Tableau} conjugation: all 124 $X$-stabilizers map with exact $+1$ sign into $\mathrm{row}(H_Z)$, all 30 $X$-logicals map with $+1$ sign, and explicit alternating symplectic congruence transforms $M_{\log}(J_0)$ into exactly 15 disjoint logical \texttt{CZ} pairs. Notably, because $\F_{2^m}$ is a field, every nonzero binary sum $M_{\log}(J_0)\oplus M_{\log}(J_s)$ ($s\ne 0$) retains full rank $k$ for $K_{186}$ and $K_{378}$; thus shifted \texttt{Fold-CZ}s provide $31$--$63$ distinct global Depth-1 entangling layers, whereas selectively addressing a single logical pair requires combining with cyclic shift permutations or code switching.
+Direct verification~\cite{sampaio2026trinomial} across all four codes confirms Theorem~3 exactly:
+\begin{itemize}
+\item $K_{186}$ ($g=x^5+x^2+1$, $\mathcal{A}_g\cong\F_{32}$): $31$ physical shifts $\to$ \textbf{$31$ distinct logical actions} ($\dim=5$), every Depth-2 pair $M_0\oplus M_s$ has full rank $30$; exact \texttt{stim.Tableau} conjugation of $U_{J_0}$ ($93$ physical \texttt{CZ}s) verifies $+1$ sign on all $124/124$ $X$-stabilizers and $30/30$ logicals.
+\item $K_{270}$ ($g=x^4+x+1$, $\mathcal{A}_g\cong\F_{16}$): $45$ physical shifts have logical period $\mathrm{ord}_g(x)=15$, inducing \textbf{$15$ distinct logical actions} ($\dim=4$); Depth-2 pairs have rank $0$ for $s\in\{15,30\}$ and rank $24$ for all other $42$ shifts.
+\item $K_{378}$ ($g=x^6+x^4+x^3+x+1$, $\mathcal{A}_g\cong\F_{64}$): $63$ physical shifts $\to$ \textbf{$63$ distinct logical actions} ($\dim=6$), all $62$ Depth-2 pairs have full rank $36$.
+\item $K_{558}$ ($g=(x^2+x+1)(x^5+x^4+x^3+x^2+1)$, $\mathcal{A}_g\cong\F_4\times\F_{32}$): $93$ physical shifts $\to$ \textbf{$93$ distinct logical actions} ($\dim=7$). Crucially, zero divisors in $\F_4\times\F_{32}$ produce \textbf{Depth-2 CRT sub-block selective gates}: $s\in\{31,62\}$ ($31\mid s$) yield rank-$12$ entangling layers acting exclusively on the $12$-logical $\F_4$ sub-block, while $30$ shifts ($3\mid s$) yield rank-$30$ layers acting exclusively on the $30$-logical $\F_{32}$ sub-block (remaining $60$ shifts have full rank $42$).
+\end{itemize}
+For the irreducible-field codes ($K_{186},K_{270},K_{378}$), selectively addressing an individual logical pair within a fixed basis requires combining \texttt{Fold-CZ} with cyclic permutations or code switching.
 
 \subsection{30-Logical Single-Shot In-Place Escape}
 
-Using the cyclotomic factorization $x^{31}-1=(x+1)\prod_{j=1}^6 p_j(x)$ over $\F_2$ ($\deg p_j=5$), we construct a cyclic CSS root code $S=[[31,5,d_X=6^*/d_Z=7^*]]$ ($\mathrm{rank}\,H_{cX}=15$, $\mathrm{rank}\,H_{cZ}=11$, distances MILP-certified) whose six-block product $S^{\otimes 6}=[[186,30,6^*/7^*]]$ embeds in-place into $K_{186}=[[186,30,9^*]]$. Exact nullspace analysis confirms full symplectic logical preservation ($30/30$ logical qubits surviving) with $33$ shared $Z$-stabilizers and $45$ shared $X$-stabilizers. Stim~1.16 simulation of the 1-round Depth-13 escape circuit confirms $100\%$ noiseless determinism in both bases; under \texttt{SD6} $p=10^{-3}$ with raw RREF Round-1 detectors (average weight $21.4$ in $Z$ and $13.6$ in $X$, prior to orbit sparsification), \texttt{BP+OSD} probing yields $d_{\mathrm{circ,ub}}=7$ ($X$) and $4$ ($Z$), with $99.35\%$ ($Z$) and $98.75\%$ ($X$) open-decoder convergence. Sparsifying the Round-1 detector basis via MILP-orbit optimization (as in Ref.~\cite{sampaio2026escape}) is expected to recover full bilateral protection and is left to future work.
+Following the in-place escape paradigm~\cite{gu2026escape,sampaio2026escape}, we exploit $x^{31}-1=(x+1)\prod_{j=1}^6 p_j(x)$ over $\F_2$ ($\deg p_j=5$) to construct a cyclic CSS root code $S=[[31,5,d_X=6^*/d_Z=7^*]]$ ($\mathrm{rank}\,H_{cX}=15$, $\mathrm{rank}\,H_{cZ}=11$, MILP-certified) whose six-block product $S^{\otimes 6}=[[186,30,6^*/7^*]]$ embeds in-place into $K_{186}=[[186,30,9^*]]$. Exact nullspace analysis confirms full symplectic logical preservation ($30/30$ logicals) with $33$ shared $Z$-stabilizers and $45$ shared $X$-stabilizers. Stim~1.16 simulation of the 1-round Depth-13 escape circuit confirms $100\%$ noiseless determinism in both bases; under \texttt{SD6} $p=10^{-3}$ with raw RREF Round-1 detectors (average weight $21.4$ in $Z$ and $13.6$ in $X$), \texttt{BP+OSD} probing yields $d_{\mathrm{circ,ub}}=7$ ($X$) and $4$ ($Z$), with $99.35\%$ ($Z$) and $98.75\%$ ($X$) open-decoder convergence. Note that an invertible change of Round-1 detector basis (such as MILP-orbit sparsification~\cite{sampaio2026escape}) preserves the set of undetectable faults and therefore improves BP decoding convergence without altering $d_{\mathrm{circ}}(Z)\le 4$; raising $d_{\mathrm{circ}}(Z)$ to match the static escape distance requires modifying the Round-1 schedule or adding flag checks, which we leave to future work.
 
 \section{Sustained Streaming Benchmarks and Physical Mechanism Ablation}
 
 \subsection{Apples-to-Apples $R=32, W=2$ Streaming Protocol}
 
-We evaluate $K_{186}$, $K_{270}$, $K_{378}$, and Microsoft's 4D Hadamard code $[[96,6,8^*]]$ (Depth-8 interleaved schedule~\cite{sampaio2026escape}) under an \textbf{identical} sustained sliding-window $W=2$ streaming protocol: $R=32$ noisy syndrome-extraction rounds, stride 1, XOR-probability folding of duplicate buffer columns, residual syndrome carry forward, zero intermediate ideal readout, and zero post-selection. All circuits are decoded with the same open-source Apache-2.0 AVX2 ensemble decoder \texttt{Simd8RelayDecimDecoder}~\cite{sampaio2026code} at \textbf{$0.00\%$ OSD fallback}.
+We evaluate $K_{186}$, $K_{270}$, $K_{378}$, and Microsoft's 4D Hadamard code $[[96,6,8^*]]$ (Depth-8 interleaved schedule~\cite{sampaio2026escape}) under an identical sustained sliding-window $W=2$ streaming protocol: $R=32$ noisy syndrome-extraction rounds, stride 1, XOR-probability folding of duplicate buffer columns, residual syndrome carry forward, zero intermediate ideal readout, and zero post-selection. All circuits are decoded with the same open-source Apache-2.0 AVX2 ensemble decoder \texttt{Simd8RelayDecimDecoder}~\cite{sampaio2026code} (a parallel-ensemble variant inspired by Relay-BP~\cite{muller2025relay}) at \textbf{$0.00\%$ OSD fallback}. Because intra-block logical failures can be correlated, we report raw block failure counts $p_{\mathrm{blk}}$, equal-capacity multi-block ensemble failure risks, and the normalized per-logical-qubit per-round equivalent error rate
+\begin{equation}
+\epsilon_L = 1 - (1 - p_{\mathrm{blk}})^{1/(kR)}.
+\end{equation}
+Resource-weighted gains compare $(Q_{\mathrm{tot}}/k)\,\epsilon_L$ (total physical qubits per logical qubit times $\epsilon_L$), $(Q_{\mathrm{tot}}/k)D_{\mathrm{CX}}\,\epsilon_L$ (CX-tick volume), and $(Q_{\mathrm{tot}}/k)T_{\mathrm{cyc}}\,\epsilon_L$ (superconducting wall-clock cycle volume).
 
-To resolve a subtle discrepancy in superconducting noise modeling, we explicitly benchmark \emph{both} variants of superconducting \texttt{SI1000} alongside standard \texttt{SD6} ($p_{\mathrm{2Q}}=p_{\mathrm{idle}}=p_{\mathrm{rst}}=p_{\mathrm{meas}}=p$):
+We benchmark standard \texttt{SD6} ($p_{\mathrm{2Q}}=p_{\mathrm{idle}}=p_{\mathrm{rst}}=p_{\mathrm{meas}}=p$) alongside both superconducting \texttt{SI1000} variants~\cite{gidney2021honeycomb}:
 \begin{itemize}
-\item \textbf{\texttt{SI1000-1x} (Gidney standard~\cite{gidney2021}):} $p_{\mathrm{2Q}}=p$, $p_{\mathrm{idle}}=p/10$, $p_{\mathrm{rst}}=2p$, $p_{\mathrm{meas}}=5p$, and a single resonator-measurement data-idling channel $p_{\mathrm{idle,meas}}=2p$ per round.
+\item \textbf{\texttt{SI1000-1x} (Gidney standard):} $p_{\mathrm{2Q}}=p$, $p_{\mathrm{idle}}=p/10$, $p_{\mathrm{rst}}=2p$, $p_{\mathrm{meas}}=5p$, and one resonator-readout data-idling channel $p_{\mathrm{idle,meas}}=2p$ per round.
 \item \textbf{\texttt{SI1000-2x} (strict separate-idle):} identical to \texttt{SI1000-1x} except with separate $2p$ data idling during both ancilla reset and ancilla measurement.
 \end{itemize}
 Reconciling these two definitions exactly explains why \texttt{MS-96} exhibits $\epsilon_L=5.44\times 10^{-5}$ ($104/10{,}000$ blocks) under \texttt{SI1000-1x} (matching Ref.~\cite{sampaio2026escape}'s $5.23\times 10^{-5}$) versus $8.14$--$9.19\times 10^{-5}$ under \texttt{SI1000-2x}.
 
 \begin{table*}[t]
 \centering
-\caption{Apples-to-apples sustained $R=32, W=2$ streaming benchmarks ($0.00\%$ OSD, bilateral $Z+X$). Normalized error rate is $\epsilon_L = 1-(1-p_{\mathrm{blk}})^{1/(kR)}$. Resource-weighted gains vs.\ \texttt{MS-96} report total qubits $\times\epsilon_L$ ($Q\epsilon_L$), raw CX-tick volume $\times\epsilon_L$ ($\mathrm{Tick}\,\epsilon_L$, penalizing Depth-13 vs.\ Depth-8 linearly), and superconducting cycle-time wall-clock volume $\times\epsilon_L$ ($\mathrm{SC}\,\epsilon_L$, using $T_{\mathrm{cyc}}=0.80+0.04D_{\mathrm{CX}}\,\mu\mathrm{s}$, i.e., $1.32\,\mu\mathrm{s}$ vs.\ $1.12\,\mu\mathrm{s}$).}
+\caption{Apples-to-apples sustained $R=32, W=2$ streaming benchmarks ($0.00\%$ OSD, bilateral $Z+X$). Here $\epsilon_L = 1-(1-p_{\mathrm{blk}})^{1/(kR)}$ is the normalized per-logical-qubit per-round equivalent error rate. Resource-weighted gains vs.\ \texttt{MS-96} weight $\epsilon_L$ by total physical qubits per logical $(Q_{\mathrm{tot}}/k)\epsilon_L$, CX-tick volume $(Q_{\mathrm{tot}}/k)D_{\mathrm{CX}}\epsilon_L$ ($\mathrm{Tick}\,\epsilon_L$, penalizing Depth-13 vs.\ Depth-8 linearly), and superconducting cycle-time volume $(Q_{\mathrm{tot}}/k)T_{\mathrm{cyc}}\epsilon_L$ ($\mathrm{SC}\,\epsilon_L$, with $T_{\mathrm{cyc}}=0.80+0.04D_{\mathrm{CX}}\,\mu\mathrm{s}$, i.e., $1.32\,\mu\mathrm{s}$ vs.\ $1.12\,\mu\mathrm{s}$).}
 \label{tab:r32}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{llcccccccc}
 \toprule
-Regime ($R=32,W=2$) & Code & Blocks & Fails & $\epsilon_L$ & 95\% Wilson CI & Err Gain & $Q\epsilon_L$ & $\mathrm{Tick}\,\epsilon_L$ & $\mathrm{SC}\,\epsilon_L$ \\
+Regime ($R=32,W=2$) & Code & Blocks & Fails & $\epsilon_L$ & 95\% Wilson CI & Err Gain & $(Q_{\mathrm{tot}}/k)\epsilon_L$ & $\mathrm{Tick}\,\epsilon_L$ & $\mathrm{SC}\,\epsilon_L$ \\
 \midrule
 \texttt{SI1000-1x} ($p=2\times 10^{-3}$) & MS-96 & 10,000 & 104 & $5.44\times 10^{-5}$ & $[4.49, 6.60]\times 10^{-5}$ & $1.00\times$ & $1.00\times$ & $1.00\times$ & $1.00\times$ \\
  & \textbf{$K_{186}$} & 8,000 & 102 & $\mathbf{1.34\times 10^{-5}}$ & $[1.10, 1.62]\times 10^{-5}$ & $\mathbf{4.07\times}$ & $\mathbf{10.51\times}$ & $\mathbf{6.47\times}$ & $\mathbf{8.92\times}$ \\
@@ -186,12 +245,12 @@ Regime ($R=32,W=2$) & Code & Blocks & Fails & $\epsilon_L$ & 95\% Wilson CI & Er
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:r32} and Figs.~\ref{fig:fig2}--\ref{fig:fig3} present the complete $R=32$ results. Under standard \texttt{SI1000-1x} at $p=2\times 10^{-3}$, all three trinomial codes separate cleanly from \texttt{MS-96} with non-overlapping 95\% Wilson CIs, culminating in $K_{378}$ at $\epsilon_L=5.40\times 10^{-6}$ (strictly sub-$10^{-5}$ even at its upper 95\% CI bound, $10.09\times$ lower error and $15.37\times$ better $Q\epsilon_L$ than \texttt{MS-96}). Expressed at equal logical capacity (Fig.~\ref{fig:fig3}), storing 36 logical qubits for 32 rounds requires $1{,}344$ physical qubits and incurs a $6.08\%$ ensemble failure risk across six independent \texttt{MS-96} blocks under \texttt{SI1000-1x}, versus $882$ physical qubits ($-34.4\%$) and $0.62\%$ failure risk ($9.8\times$ lower) in a single $K_{378}$ block; storing 30 logical qubits drops from $1{,}120$ qubits ($5.09\%$ risk) to $434$ qubits ($-61.3\%$, $1.28\%$ risk) in $K_{186}$. At $p=10^{-3}$ under the harsher \texttt{SI1000-2x} channel, both $K_{186}$ ($4/12{,}000$ across $11.52\times 10^6$ logical-qubit rounds, upper 95\% CI $8.93\times 10^{-7}$) and $K_{270}$ ($0/8{,}000$ across $6.14\times 10^6$ logical-qubit rounds, upper 95\% CI $6.25\times 10^{-7}$) certify sustained sub-$10^{-6}$ streaming memory.
+Table~\ref{tab:r32} and Figs.~\ref{fig:fig2}--\ref{fig:fig3} present the complete $R=32$ results. Under standard \texttt{SI1000-1x} at $p=2\times 10^{-3}$, all three trinomial codes separate cleanly from \texttt{MS-96} with non-overlapping 95\% Wilson CIs, culminating in $K_{378}$ at $\epsilon_L=5.40\times 10^{-6}$ (strictly sub-$10^{-5}$ at its upper 95\% CI bound, $10.09\times$ lower $\epsilon_L$ and $15.37\times$ better $(Q_{\mathrm{tot}}/k)\epsilon_L$). Expressed at equal logical capacity (Fig.~\ref{fig:fig3}), storing 36 logical qubits for 32 rounds requires $1{,}344$ physical qubits and incurs a $6.08\%$ ensemble failure risk across six independent \texttt{MS-96} blocks, versus $882$ physical qubits ($-34.4\%$) and $0.62\%$ failure risk ($9.8\times$ lower) in one $K_{378}$ block; storing 30 logical qubits drops from $1{,}120$ qubits ($5.09\%$ risk) to $434$ qubits ($-61.3\%$, $1.28\%$ risk) in $K_{186}$. At $p=10^{-3}$ under the harsher \texttt{SI1000-2x} channel, both $K_{186}$ ($4/12{,}000$ across $11.52\times 10^6$ logical-qubit rounds, upper 95\% CI $8.93\times 10^{-7}$) and $K_{270}$ ($0/8{,}000$ across $6.14\times 10^6$ logical-qubit rounds, upper 95\% CI $6.25\times 10^{-7}$) certify sustained sub-$10^{-6}$ streaming memory.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig2_r32_showdown_ablation.png}
-\caption{(a) Direct $R=32, W=2$ ($0.00\%$ OSD) comparison across \texttt{SD6}, \texttt{SI1000-1x}, and \texttt{SI1000-2x} at $p=2\times 10^{-3}$. (b) Controlled $p_{\mathrm{meas}}\in[p,10p]$ ablation on an \texttt{SD6} baseline ($p=2\times 10^{-3}, R=16, W=2$), demonstrating that measurement noise alone does not amplify the relative advantage over \texttt{MS-96}.}
+\caption{(a) Direct $R=32, W=2$ ($0.00\%$ OSD) comparison across \texttt{SD6}, \texttt{SI1000-1x}, and \texttt{SI1000-2x} at $p=2\times 10^{-3}$. (b) Controlled $2\times 2$ factorial ablation isolating $p_{\mathrm{meas}}\in\{p,5p\}$ and $p_{\mathrm{idle}}\in\{p,p/10\}$ alongside full \texttt{SI1000-1x} ($R=16, W=2, p=2\times 10^{-3}$; hatched bar denotes 95\% Wilson upper bound for $0/4{,}000$ failures).}
 \label{fig:fig2}
 \end{figure*}
 
@@ -202,25 +261,69 @@ Table~\ref{tab:r32} and Figs.~\ref{fig:fig2}--\ref{fig:fig3} present the complet
 \label{fig:fig3}
 \end{figure*}
 
-\subsection{Falsification of the Measurement-Only Hypothesis}
+\subsection{Circuit-Level Idle Accounting and $2\times 2$ Factorial Ablation}
 
-Why does the advantage over \texttt{MS-96} expand sharply from \texttt{SD6} ($1.03\times$--$2.71\times$ raw error) to \texttt{SI1000-1x} ($4.07\times$--$10.09\times$)? To test whether weight-12 metacheck redundancy against elevated measurement noise ($p_{\mathrm{meas}}=5p$) is the primary driver, we ran a controlled ablation varying \emph{exclusively} $p_{\mathrm{meas}}\in\{p,2p,3p,5p,7p,10p\}$ while holding all other channels fixed at \texttt{SD6} $p=2\times 10^{-3}$ ($R=16, W=2$, Fig.~\ref{fig:fig2}(b)). The relative error gain of $K_{186}$ ($1.61\times, 2.19\times, 0.91\times, 0.83\times, 1.24\times, 1.33\times$) and $K_{270}$ ($4.57\times, 4.45\times, 1.83\times, 1.58\times, 2.01\times, 1.61\times$) does \emph{not} increase monotonically with $p_{\mathrm{meas}}$, falsifying the measurement-only hypothesis. Instead, the dominant mechanism is the tenfold suppression of gate-cycle idling in superconducting \texttt{SI1000} ($p_{\mathrm{idle}}=p/10$ vs.\ $p$ in \texttt{SD6}): while \texttt{SD6} heavily penalizes the 5 extra CX ticks of Depth-13 relative to Depth-8, \texttt{SI1000} reduces this idling penalty to $0.5p$ per round while keeping resonator-measurement idling Depth-independent, enabling the higher code distance ($d=9$--$12$ vs.\ $8$) and 4-cycle-free Tanner geometry to dominate.
+Why does the advantage over \texttt{MS-96} expand sharply from \texttt{SD6} ($1.03\times$--$2.71\times$ in $\epsilon_L$) to \texttt{SI1000-1x} ($4.07\times$--$10.09\times$)? Direct counting on the compiled Stim circuits reveals the exact per-round exposure: Depth-8 \texttt{MS-96} executes $8.0$ \texttt{CX} gates per data qubit with $0.00$ data-qubit idle ticks and $2.00$ idle ticks per ancilla ($2.67$ total gate-cycle idling events per data qubit), whereas Depth-13 trinomial circuits execute $12.0$ \texttt{CX} gates per data qubit with $1.00$ data-qubit idle tick and $4.00$ idle ticks per ancilla ($6.33$ total gate-cycle idling events per data qubit---a $2.37\times$ higher idling exposure).
+
+To separate measurement noise ($p_{\mathrm{meas}}=5p$), gate-cycle idling suppression ($p_{\mathrm{idle}}=p/10$), and resonator-readout data idling ($p_{\mathrm{idle,meas}}=2p$) causally, we ran a controlled $2\times 2$ factorial ablation (Arms A--D) plus full \texttt{SI1000-1x} (Arm E) and isolated readout idling (Arm F) at $p=2\times 10^{-3}$, $R=16$, $W=2$ ($8{,}000/6{,}000/4{,}000$ blocks for \texttt{MS-96}/$K_{186}$/$K_{270}$, Table~\ref{tab:factorial} and Fig.~\ref{fig:fig2}(b)), complementing a six-point $p_{\mathrm{meas}}\in[p,10p]$ sweep~\cite{sampaio2026trinomial}. Raising $p_{\mathrm{meas}}$ alone at $p_{\mathrm{idle}}=p$ (A$\to$B) fails to expand the gain ($K_{186}$: $2.10\times\to 1.43\times$; $K_{270}$: $1.86\times\to 2.25\times$), falsifying a measurement-only explanation. Conversely, suppressing \emph{only} gate-cycle idling $p_{\mathrm{idle}}:p\to p/10$ at $p_{\mathrm{meas}}=p$ (A$\to$C) cuts \texttt{MS-96} by $2.8\times$ but drops $K_{186}$ by $8.4\times$ (expanding its advantage to $6.25\times$ raw / $16.13\times$ qubit-weighted) and drives $K_{270}$ to $0/4{,}000$ failures. Turning on $p_{\mathrm{meas}}=5p$ under $p_{\mathrm{idle}}=p/10$ (C$\to$D) preserves the full expansion ($K_{186}$: $5.63\times$; $K_{270}$: $15.01\times$). Finally, adding the remaining \texttt{SI1000-1x} channels ($p_{\mathrm{rst}}=2p, p_{\mathrm{idle,meas}}=2p$, Arm E) reproduces the sustained $R=32$ advantage ($K_{186}$: $3.67\times$; $K_{270}$: $5.53\times$), whereas isolating resonator-readout idling $p_{\mathrm{idle,meas}}=2p$ on \texttt{SD6} (Arm F) yields no expansion ($1.07\times$ and $1.54\times$). Thus gate-cycle idling suppression ($p_{\mathrm{idle}}=p/10$) neutralizing the $2.37\times$ higher gate-cycle idling exposure of Depth-13 is unambiguously established as the primary causal driver.
+
+\begin{table}[h]
+\centering
+\caption{Controlled $2\times 2$ factorial physical-mechanism ablation ($R=16, W=2, p=2\times 10^{-3}, 0\%$ OSD; $8{,}000/6{,}000/4{,}000$ blocks for \texttt{MS-96}/$K_{186}$/$K_{270}$). Arms A--D vary $(p_{\mathrm{meas}},p_{\mathrm{idle}})$ exclusively at fixed $p_{\mathrm{2Q}}=p_{\mathrm{rst}}=p, p_{\mathrm{idle,meas}}=0$; Arm E is full \texttt{SI1000-1x}; Arm F isolates $p_{\mathrm{idle,meas}}=2p$ on \texttt{SD6}.}
+\label{tab:factorial}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Arm ($p_{\mathrm{meas}},p_{\mathrm{idle}}$) & MS-96 $\epsilon_L$ & $K_{186}$ $\epsilon_L$ & $K_{186}$ gain & $K_{270}$ $\epsilon_L$ & $K_{270}$ gain \\
+\midrule
+A: \texttt{SD6} ($p,p$) & $1.82\times 10^{-5}$ & $8.70\times 10^{-6}$ & $2.10\times$ & $9.78\times 10^{-6}$ & $1.86\times$ \\
+B: Meas ($5p,p$) & $4.70\times 10^{-5}$ & $3.29\times 10^{-5}$ & $1.43\times$ & $2.09\times 10^{-5}$ & $2.25\times$ \\
+C: Idle ($p,p/10$) & $6.51\times 10^{-6}$ & $\mathbf{1.04\times 10^{-6}}$ & $\mathbf{6.25\times}$ & $\mathbf{0/4\mathrm{k}}$ & $\mathbf{>2.6\times}$ \\
+D: Both ($5p,p/10$) & $1.95\times 10^{-5}$ & $\mathbf{3.48\times 10^{-6}}$ & $\mathbf{5.63\times}$ & $\mathbf{1.30\times 10^{-6}}$ & $\mathbf{15.01\times}$ \\
+E: \texttt{SI1000-1x} & $6.14\times 10^{-5}$ & $\mathbf{1.67\times 10^{-5}}$ & $\mathbf{3.67\times}$ & $\mathbf{1.11\times 10^{-5}}$ & $\mathbf{5.53\times}$ \\
+F: Readout ($2p$) & $2.61\times 10^{-5}$ & $2.44\times 10^{-5}$ & $1.07\times$ & $1.70\times 10^{-5}$ & $1.54\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \section{Conclusion and Outlook}
 
-Trinomial 4D Koszul complexes establish a high-rate, constant-window single-shot architecture uniting $14.47$--$26.25$ physical qubits per logical qubit, universal Depth-13 syndrome extraction, full-rank Depth-1 finite-field \texttt{Fold-CZ} algebras, and 30-logical in-place escape. Compared against 2D Mitten codes ($[[150,30,10]]$, $w_S=9$, $10.0$ physical qubits/logical, no metachecks)~\cite{mitten2026}, $K_{186}$ trades $4.47$ physical qubits/logical at identical $k=30$ and $w_S=9$ to unlock $W=2$ single-shot streaming with $0\%$ OSD. Two open technical priorities remain: certifying exact static lower bounds for $K_{378}/K_{558}$ and $d_{\mathrm{circ}}$ beyond weight 4 for $K_{186}$, and transcending the scalar Sidon ceiling ($16.13\%$) via non-abelian matrix-valued 4D balanced products $A_i\in M_r(\F_2[G])$ targeting $k/n\ge 25\%$ with $d\ge 12$.
+Trinomial 4D Koszul complexes establish a compact, constant-window single-shot architecture uniting $14.47$--$26.25$ physical qubits per logical qubit, provably universal Depth-13 syndrome extraction, full-rank Depth-1 \texttt{Fold-CZ} algebras (with Depth-2 CRT sub-block selectivity in $K_{558}$), and 30-logical in-place escape. Compared against 2D Mitten codes ($[[150,30,10]]$, $w_S=9$, $10.0$ physical qubits/logical, no metachecks)~\cite{bhardwaj2026mitten}, $K_{186}$ invests $4.47$ extra physical qubits/logical at identical $k=30$ and $w_S=9$ to unlock $W=2$ single-shot streaming with $0\%$ OSD. Three open priorities stand out: certifying exact static lower bounds for $K_{270}/K_{378}/K_{558}$ and higher-round/weight-$5$--$8$ circuit distance for $K_{186}$; elevating the $30$-logical escape circuit's $Z$-sector distance via schedule/flag co-design; and developing selective single-pair logical addressability within high-rate 4D blocks.
 
-\begin{thebibliography}{9}
-\bibitem{bravyi2024high} S.~Bravyi, A.~W.~Cross, J.~M.~Gambetta, D.~Maslov, P.~Rall, and T.~J.~Yoder, ``High-threshold and low-overhead fault-tolerant quantum memory,'' Nature \textbf{627}, 778--782 (2024).
-\bibitem{mitten2026} Caltech QEC Group, ``Mitten Codes: Constant-rate non-abelian qLDPC codes,'' arXiv:2607.28795 (2026).
-\bibitem{pecorari2026} L.~Pecorari and G.~Pupillo, ``Ultra-high-rate qLDPC codes with static qubits,'' arXiv:2612.11514 (2026).
+\begin{thebibliography}{32}
+\bibitem{dennis2002} E.~Dennis, A.~Kitaev, A.~Landahl, and J.~Preskill, ``Topological quantum memory,'' J.\ Math.\ Phys.\ \textbf{43}, 4452--4505 (2002).
+\bibitem{tillich2014} J.-P.~Tillich and G.~Z\'emor, ``Quantum LDPC codes with positive rate and minimum distance proportional to the square root of the blocklength,'' IEEE Trans.\ Inf.\ Theory \textbf{60}, 1193--1202 (2014).
+\bibitem{bravyi2014homological} S.~Bravyi and M.~B.~Hastings, ``Homological product codes,'' in \emph{Proc.\ 46th Annu.\ ACM Symp.\ Theory Comput.\ (STOC)} (2014), pp.\ 273--282.
 \bibitem{bombin2015} H.~Bomb\'in, ``Single-shot fault-tolerant quantum error correction,'' Phys.\ Rev.\ X \textbf{5}, 031043 (2015).
+\bibitem{moussa2016} J.~E.~Moussa, ``Transversal Clifford gates on folded surface codes,'' Phys.\ Rev.\ A \textbf{94}, 042316 (2016).
+\bibitem{huangfu2018highs} Q.~Huangfu and J.~A.~J.~Hall, ``Parallelizing the dual revised simplex method,'' Math.\ Program.\ Comput.\ \textbf{10}, 119--142 (2018).
 \bibitem{campbell2019} E.~T.~Campbell, ``A theory of single-shot error correction for adversarial noise,'' Quantum Sci.\ Technol.\ \textbf{4}, 025006 (2019).
-\bibitem{lin2025amc} H.-K.~Lin, X.~Lim, A.~A.~Kovalev, and L.~P.~Pryadko, ``Abelian multi-cycle codes for single-shot error correction,'' arXiv:2506.16910 (2025).
-\bibitem{microsoft4d2025} Microsoft Quantum, ``Four-dimensional geometric quantum error-correcting codes,'' Technical Report (2025).
-\bibitem{gidney2021} C.~Gidney, M.~Newman, A.~Fowler, and M.~Broughton, ``A fault-tolerant honeycomb memory,'' Quantum \textbf{5}, 605 (2021).
+\bibitem{roffe2020} J.~Roffe, D.~R.~White, S.~Burton, and E.~T.~Campbell, ``Decoding across the quantum low-density parity-check code landscape,'' Phys.\ Rev.\ Research \textbf{2}, 043423 (2020).
+\bibitem{breuckmann2021review} N.~P.~Breuckmann and J.~N.~Eberhardt, ``Quantum low-density parity-check codes,'' PRX Quantum \textbf{2}, 040101 (2021).
+\bibitem{breuckmann2021balanced} N.~P.~Breuckmann and J.~N.~Eberhardt, ``Balanced product quantum codes,'' IEEE Trans.\ Inf.\ Theory \textbf{67}, 6653--6674 (2021).
+\bibitem{quintavalle2021} A.~O.~Quintavalle, M.~Vasmer, J.~Roffe, and E.~T.~Campbell, ``Single-shot error correction of three-dimensional homological product codes,'' PRX Quantum \textbf{2}, 020340 (2021).
+\bibitem{gidney2021stim} C.~Gidney, ``Stim: a fast stabilizer circuit simulator,'' Quantum \textbf{5}, 497 (2021).
+\bibitem{gidney2021honeycomb} C.~Gidney, M.~Newman, A.~Fowler, and M.~Broughton, ``A fault-tolerant honeycomb memory,'' Quantum \textbf{5}, 605 (2021).
+\bibitem{panteleev2021} P.~Panteleev and G.~Kalachev, ``Degenerate quantum LDPC codes with good finite length performance,'' Quantum \textbf{5}, 585 (2021).
+\bibitem{breuckmann2022hyperbolic} N.~P.~Breuckmann and V.~Londe, ``Single-shot decoding of linear rate LDPC quantum codes with high performance,'' IEEE Trans.\ Inf.\ Theory \textbf{68}, 272--286 (2022).
+\bibitem{panteleev2022} P.~Panteleev and G.~Kalachev, ``Asymptotically good quantum and locally testable classical LDPC codes,'' in \emph{Proc.\ 54th Annu.\ ACM Symp.\ Theory Comput.\ (STOC)} (2022), pp.\ 375--388.
+\bibitem{leverrier2022} A.~Leverrier and G.~Z\'emor, ``Quantum Tanner codes,'' in \emph{Proc.\ 63rd IEEE Annu.\ Symp.\ Found.\ Comput.\ Sci.\ (FOCS)} (2022), pp.\ 872--883.
+\bibitem{dinur2023} I.~Dinur, M.-H.~Hsieh, T.-C.~Lin, and T.~Vidick, ``Good quantum LDPC codes with linear time decoders,'' in \emph{Proc.\ 55th Annu.\ ACM Symp.\ Theory Comput.\ (STOC)} (2023), pp.\ 905--918.
+\bibitem{bravyi2024high} S.~Bravyi, A.~W.~Cross, J.~M.~Gambetta, D.~Maslov, P.~Rall, and T.~J.~Yoder, ``High-threshold and low-overhead fault-tolerant quantum memory,'' Nature \textbf{627}, 778--782 (2024).
+\bibitem{breuckmann2024fold} N.~P.~Breuckmann and S.~Burton, ``Fold-transversal Clifford gates for quantum codes,'' Quantum \textbf{8}, 1372 (2024).
+\bibitem{gu2024singleshot} S.~Gu, E.~Tang, L.~Caha, S.~H.~Choe, Z.~He, and A.~Kubica, ``Single-shot decoding of good quantum LDPC codes,'' Commun.\ Math.\ Phys.\ \textbf{405}, 85 (2024).
+\bibitem{eberhardt2024bb} J.~N.~Eberhardt and V.~Steffan, ``Logical operators and fold-transversal gates of bivariate bicycle codes,'' arXiv:2407.03973 (2024).
+\bibitem{hillmann2025} T.~Hillmann, L.~Berent, A.~O.~Quintavalle, J.~Eisert, R.~Wille, and J.~Roffe, ``Localized statistics decoding for quantum low-density parity-check codes,'' Nat.\ Commun.\ \textbf{16}, 8214 (2025).
+\bibitem{muller2025relay} T.~M\"uller, T.~Alexander, M.~E.~Beverland, M.~B\"uhler, B.~R.~Johnson, T.~Maurer, and D.~Vandeth, ``Improved belief propagation is sufficient for real-time decoding of quantum memory,'' arXiv:2506.01779 (2025).
+\bibitem{aasen2025microsoft4d} D.~Aasen, M.~B.~Hastings, V.~Kliuchnikov, J.~M.~Bello-Rivas, A.~Paetznick, R.~Chao, B.~W.~Reichardt, M.~Zanner, M.~P.~da~Silva, Z.~Wang, and K.~M.~Svore, ``A topologically fault-tolerant quantum computer with four dimensional geometric codes,'' arXiv:2506.15130 (2025).
+\bibitem{lin2025amc} H.-K.~Lin, P.~K.~Lim, A.~A.~Kovalev, and L.~P.~Pryadko, ``Abelian multi-cycle codes for single-shot error correction,'' arXiv:2506.16910 (2025).
+\bibitem{bhardwaj2026mitten} A.~Bhardwaj, M.~Ma, N.~Meister, R.~King, D.~Bluvstein, J.~Preskill, M.~Cain, Q.~Xu, and H.-Y.~Huang, ``High-rate qLDPC processors,'' arXiv:2607.28795 (2026).
+\bibitem{pecorari2026} L.~Pecorari and G.~Pupillo, ``Ultra-high-rate qLDPC codes with static qubits,'' arXiv:2612.11514 (2026).
+\bibitem{gu2026escape} B.~Gu, Y.~Chen, X.~Yu, Z.~Zhang, J.~Eisert, A.~Pesah, and X.~Li, ``High-fidelity in-place preparation of logical states in qLDPC codes for universal computation,'' arXiv:2612.29389 (2026).
 \bibitem{sampaio2026code} J.~V.~Sampaio, ``4D multivariate Koszul qLDPC codes and AVX2 Zero-OSD Relay-BP decoding,'' \url{https://github.com/JVCSampaio/koszul4d-qec} (2026).
 \bibitem{sampaio2026escape} J.~V.~Sampaio, ``Single-shot in-place escape and bilateral distance-5 fault tolerance in 4D Koszul qLDPC codes,'' \url{https://github.com/JVCSampaio/koszul4d-singleshot-escape} (2026).
+\bibitem{sampaio2026trinomial} J.~V.~Sampaio, ``\texttt{koszul4d-trinomial} v0.2.0: Reproducible code, exact certificates, enumeration scripts, and raw simulation datasets,'' \url{https://github.com/JVCSampaio/koszul4d-trinomial/tree/v0.2.0} (2026).
 \end{thebibliography}
 
 \end{document}

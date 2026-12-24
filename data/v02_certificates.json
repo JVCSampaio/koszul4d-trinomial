@@ -1,0 +1,284 @@
+{
+  "sidon_exhaustive_7_to_43": {
+    "25": {
+      "m_min": 5,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "27": {
+      "m_min": 5,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "29": {
+      "m_min": 5,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "31": {
+      "m_min": 5,
+      "cand_indiv": 90,
+      "cand_disc": 0,
+      "hits_indiv_conn": 2430,
+      "hits_coll_only": 0
+    },
+    "33": {
+      "m_min": 6,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "35": {
+      "m_min": 6,
+      "cand_indiv": 0,
+      "cand_disc": 6,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "37": {
+      "m_min": 6,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "39": {
+      "m_min": 7,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "41": {
+      "m_min": 7,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    },
+    "43": {
+      "m_min": 7,
+      "cand_indiv": 0,
+      "cand_disc": 0,
+      "hits_indiv_conn": 0,
+      "hits_coll_only": 0
+    }
+  },
+  "depth13_theorem": {
+    "pairs_checked": 108,
+    "data_idle_per_round": 1,
+    "anc_idle_per_round": 4
+  },
+  "fold_cz_all_four": {
+    "K186": {
+      "L": 31,
+      "k": 30,
+      "phys_shifts": 31,
+      "distinct_logical_actions": 31,
+      "logical_period": 31,
+      "algebra_span_dim": 5,
+      "single_ranks": [
+        30
+      ],
+      "max_pair_overlap": 0,
+      "max_diag_S": 0,
+      "depth2_pair_rank_counts": {
+        "30": 30
+      }
+    },
+    "K270": {
+      "L": 45,
+      "k": 24,
+      "phys_shifts": 45,
+      "distinct_logical_actions": 15,
+      "logical_period": 15,
+      "algebra_span_dim": 4,
+      "single_ranks": [
+        24
+      ],
+      "max_pair_overlap": 0,
+      "max_diag_S": 0,
+      "depth2_pair_rank_counts": {
+        "0": 2,
+        "24": 42
+      }
+    },
+    "K378": {
+      "L": 63,
+      "k": 36,
+      "phys_shifts": 63,
+      "distinct_logical_actions": 63,
+      "logical_period": 63,
+      "algebra_span_dim": 6,
+      "single_ranks": [
+        36
+      ],
+      "max_pair_overlap": 0,
+      "max_diag_S": 0,
+      "depth2_pair_rank_counts": {
+        "36": 62
+      }
+    },
+    "K558": {
+      "L": 93,
+      "k": 42,
+      "phys_shifts": 93,
+      "distinct_logical_actions": 93,
+      "logical_period": 93,
+      "algebra_span_dim": 7,
+      "single_ranks": [
+        42
+      ],
+      "max_pair_overlap": 0,
+      "max_diag_S": 0,
+      "depth2_pair_rank_counts": {
+        "12": 2,
+        "30": 30,
+        "42": 60
+      }
+    }
+  },
+  "witnesses_and_r2_mitm": {
+    "witnesses": {
+      "K270": {
+        "dX_ub": 12,
+        "witX": [
+          45,
+          60,
+          75,
+          90,
+          105,
+          120,
+          135,
+          150,
+          165,
+          180,
+          195,
+          210
+        ],
+        "dZ_ub": 12,
+        "witZ": [
+          45,
+          60,
+          75,
+          90,
+          105,
+          120,
+          135,
+          150,
+          165,
+          180,
+          195,
+          210
+        ]
+      },
+      "K378": {
+        "dX_ub": 12,
+        "witX": [
+          4,
+          14,
+          17,
+          54,
+          63,
+          113,
+          123,
+          154,
+          164,
+          167,
+          189,
+          293
+        ],
+        "dZ_ub": 12,
+        "witZ": [
+          24,
+          87,
+          93,
+          113,
+          128,
+          134,
+          154,
+          174,
+          263,
+          326,
+          332,
+          352
+        ]
+      },
+      "K558": {
+        "dX_ub": 13,
+        "witX": [
+          13,
+          14,
+          15,
+          16,
+          49,
+          68,
+          69,
+          87,
+          89,
+          108,
+          109,
+          182,
+          295
+        ],
+        "dZ_ub": 13,
+        "witZ": [
+          51,
+          144,
+          146,
+          184,
+          188,
+          224,
+          226,
+          237,
+          239,
+          241,
+          243,
+          264,
+          277
+        ]
+      }
+    },
+    "k186_r2_mitm": {
+      "Z": {
+        "n_mechs": 4154,
+        "n_pairs": 8625781,
+        "wt4_clean": true,
+        "min_found": 99
+      },
+      "X": {
+        "n_mechs": 4154,
+        "n_pairs": 8625781,
+        "wt4_clean": true,
+        "min_found": 99
+      }
+    }
+  },
+  "circuit_idle_audit": {
+    "MS-96": {
+      "n_data": 96,
+      "n_anc_tot": 128,
+      "cx_per_round": 768,
+      "cx_per_data": 8.0,
+      "data_idle_per_data": 0.0,
+      "anc_idle_per_anc": 2.0,
+      "total_idle_per_data": 2.6666666666666665
+    },
+    "K186": {
+      "n_data": 186,
+      "n_anc_tot": 248,
+      "cx_per_round": 2232,
+      "cx_per_data": 12.0,
+      "data_idle_per_data": 1.0,
+      "anc_idle_per_anc": 4.0,
+      "total_idle_per_data": 6.333333333333333
+    }
+  }
+}
