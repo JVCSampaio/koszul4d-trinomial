@@ -2,6 +2,8 @@
 
 **Rate-Optimal Trinomial Koszul Quantum LDPC Codes with Single-Shot Decoding and Fold-Transversal Gates**
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE) · [Software v0.2.0](CITATION.cff) · [Zenodo DOI `10.5281/zenodo.25513495`](https://doi.org/10.5281/zenodo.25513495)
+
 The distance certificates distinguish the code from its measurement circuit. For K186, the reported X and Z code distances are both 9. The circuit distance is bounded between 5 and 9.
 
 `koszul4d-trinomial` provides the complete, reproducible algebraic constructions, formal combinatorial verification of the universal $L$-independent Depth-13 syndrome-extraction schedule, shifted Hodge `Fold-CZ` finite-field gate certificates, 30-logical single-shot in-place escape circuits, serialized logical distance witnesses, and sustained $R = 32, W = 2$ streaming + $2\times 2$ factorial physical-mechanism ablation datasets for the **4D Trinomial Koszul qLDPC code family**.
